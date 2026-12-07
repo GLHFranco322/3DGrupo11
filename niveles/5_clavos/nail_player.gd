@@ -53,10 +53,17 @@ var misses: int = 0
 var mistakes: int = 0
 ## Su parte de la mesa (lo pone el nivel).
 var board: NailBoard
+## Lo que aprieta (el mando o la computadora). Se crea en _ready.
+var input: PlayerInput
 
 var _character: CharacterData
 var _anim: AnimationPlayer
 var _jam_left: float = 0.0
+
+
+func _ready() -> void:
+	input = PlayerInput.attach(self, player_id)
+	input.pressed.connect(_on_input_pressed)
 
 
 ## Prepara al jugador detrás de su parte de la mesa ("table_depth" = ancho de
@@ -86,14 +93,12 @@ func _process(delta: float) -> void:
 			play_animation(Player.ANIM_IDLE)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _on_input_pressed(action: String) -> void:
 	if not controls_enabled or board == null:
 		return
-	for button in NailButtons.COUNT:
-		if event.is_action_pressed(NailButtons.action(player_id, button)):
-			get_viewport().set_input_as_handled()
-			press(button)
-			return
+	var button := NailButtons.ACTIONS.find(action)
+	if button >= 0:
+		press(button)
 
 
 ## Aprieta un botón (lo llama la entrada; en el online lo mandaría la red).

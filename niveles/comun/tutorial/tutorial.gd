@@ -3,8 +3,8 @@ extends Control
 
 # Pantalla de tutorial que muestra SceneLoader mientras carga un nivel (ver
 # "tutorials" en sistema/scene_loader.tscn). Cuando el nivel terminó de cargar
-# pide que cada jugador apriete ✕ (p*_grab); con los dos listos emite
-# "finished" y SceneLoader arranca el nivel.
+# pide que cada jugador apriete ✕ (p*_grab; la CPU ya está lista); con los dos
+# listos emite "finished" y SceneLoader arranca el nivel.
 
 signal finished
 
@@ -55,6 +55,14 @@ func set_loaded() -> void:
 	progress_bar.value = 1.0
 	loading_box.visible = false
 	ready_box.visible = true
+	# Modo un jugador: la computadora ya está lista
+	for player in range(1, checks.size() + 1):
+		if GameSettings.is_cpu(player):
+			_ready_players[player] = true
+			checks[player - 1].checked = true
+			var label := ready_box.get_node_or_null("J%d" % player) as Label
+			if label:
+				label.text = GameSettings.get_player_name(player)
 
 
 func is_finished() -> bool:

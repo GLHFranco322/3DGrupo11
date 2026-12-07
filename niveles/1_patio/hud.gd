@@ -31,7 +31,7 @@ func _on_player1_score_changed(new_score: int) -> void:
 
 
 func _on_player2_score_changed(new_score: int) -> void:
-	score_label_2.text = "J2: %d" % new_score
+	score_label_2.text = "%s: %d" % ["CPU" if GameSettings.is_cpu(2) else "J2", new_score]
 
 
 func set_time(seconds: float) -> void:

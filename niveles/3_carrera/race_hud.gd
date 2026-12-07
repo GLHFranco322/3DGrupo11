@@ -35,7 +35,7 @@ func setup(racers: Array[Racer], track: Path3D) -> void:
 	message_label.visible = false
 	for r in racers:
 		var id := r.player_id
-		titles[id].text = "JUGADOR %d" % id
+		titles[id].text = GameSettings.get_player_name(id).to_upper()
 		titles[id].modulate = r.color
 		hints[id].texto = ""
 		var sign := CartelContramano.new()

@@ -88,6 +88,8 @@ var carried: Collectible = null
 ## Trampa que lleva para dejar con △ (si "has_trap").
 var has_trap: bool = false
 var trap_kind: StoreTrap.Kind = StoreTrap.Kind.BANANA
+## Lo que aprieta (el mando o la computadora). Se crea en _ready.
+var input: PlayerInput
 
 var _character: CharacterData
 var _anim: AnimationPlayer
@@ -102,6 +104,8 @@ var _punch_anim_left: float = 0.0
 
 
 func _ready() -> void:
+	input = PlayerInput.attach(self, player_id)
+	input.pressed.connect(_on_input_pressed)
 	_character = GameSettings.get_character(player_id)
 	if _character == null:
 		_character = default_character
@@ -136,11 +140,10 @@ func _physics_process(delta: float) -> void:
 		_move()
 		return
 
-	var prefix := "p%d_" % player_id
-	var input := Input.get_vector(prefix + "left", prefix + "right", prefix + "up", prefix + "down")
+	var stick := input.get_vector("left", "right", "up", "down")
 	var yaw := camera_rig.yaw if camera_rig else 0.0
-	var direction := Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)
-	var speed := run_speed if Input.is_action_pressed(prefix + "run") else walk_speed
+	var direction := Basis(Vector3.UP, yaw) * Vector3(stick.x, 0.0, stick.y)
+	var speed := run_speed if input.is_pressed("run") else walk_speed
 
 	var target := direction * speed
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
@@ -189,24 +192,21 @@ func _move() -> void:
 		body.apply_impulse(push * missing * body.mass, point)
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _on_input_pressed(action: String) -> void:
 	if is_disabled():
 		return
-	var prefix := "p%d_" % player_id
-	if event.is_action_pressed(prefix + "grab"):
-		if carried:
-			# El nivel decide si está frente al tablero y si la herramienta sirve;
-			# si no la entrega, la suelta
-			deliver_requested.emit(self)
-		else:
-			_try_pick_up()
-	elif event.is_action_pressed(prefix + "throw"):
-		punch()
-	elif event.is_action_pressed(prefix + "place"):
-		place_trap()
-	else:
-		return
-	get_viewport().set_input_as_handled()
+	match action:
+		"grab":
+			if carried:
+				# El nivel decide si está frente al tablero y si la herramienta sirve;
+				# si no la entrega, la suelta
+				deliver_requested.emit(self)
+			else:
+				_try_pick_up()
+		"throw":
+			punch()
+		"place":
+			place_trap()
 
 
 ## Aturdido o patinando: no puede hacer nada.

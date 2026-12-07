@@ -210,6 +210,8 @@ var grabbing: Racer = null
 var grabbed_by: Racer = null
 ## Veces que le falta apretar □ para soltarse (si lo agarraron).
 var escape_left: int = 0
+## Lo que aprieta (el mando o la computadora). Se crea en _ready.
+var input: PlayerInput
 var _grab_left: float = 0.0
 var _grab_cooldown_left: float = 0.0
 var _grab_line: MeshInstance3D
@@ -248,6 +250,8 @@ var _zones: Dictionary = {}
 
 
 func _ready() -> void:
+	input = PlayerInput.attach(self, player_id)
+	input.pressed.connect(_on_input_pressed)
 	_character = GameSettings.get_character(player_id)
 	if _character == null:
 		_character = default_character
@@ -294,37 +298,32 @@ func _physics_process(delta: float) -> void:
 		_follow_seat()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func _on_input_pressed(action: String) -> void:
 	if not controls_enabled:
 		return
 	# □ agarra al rival que está muy cerca, o forcejea si lo agarraron
-	if event.is_action_pressed("p%d_grab_rival" % player_id):
+	if action == "grab_rival":
 		if grabbed_by:
 			_struggle()
 		elif state == Mode.RIDING and grabbing == null:
 			try_grab_rival()
-		get_viewport().set_input_as_handled()
 		return
 	# ✕ hace lo que corresponda: arriba tira el item, a pie se sube
-	if not event.is_action_pressed("p%d_grab" % player_id):
+	if action != "grab":
 		return
 	if state == Mode.ON_FOOT and can_climb():
 		climb()
 	elif state == Mode.RIDING and item != Item.NONE:
 		use_item()
-	else:
-		return
-	get_viewport().set_input_as_handled()
 
 
 # --- Manejo -------------------------------------------------------------------
 
 func _ride(delta: float) -> void:
-	var prefix := "p%d_" % player_id
-	var steer := Input.get_axis(prefix + "left", prefix + "right") if controls_enabled else 0.0
-	var reversing := controls_enabled and Input.is_action_pressed(prefix + "reverse")
+	var steer := input.get_axis("left", "right") if controls_enabled else 0.0
+	var reversing := controls_enabled and input.is_pressed("reverse")
 	# Con R1 y ○ apretados a la vez no acelera: gana ○ (frena y va marcha atrás)
-	var throttle := controls_enabled and Input.is_action_pressed(prefix + "accelerate") and not reversing
+	var throttle := controls_enabled and input.is_pressed("accelerate") and not reversing
 	var on_floor := barrow.is_on_floor()
 
 	var horizontal := Vector3(barrow.velocity.x, 0.0, barrow.velocity.z)
@@ -954,10 +953,9 @@ func get_camera_exclusions() -> Array[RID]:
 func _get_input_direction() -> Vector3:
 	if not controls_enabled:
 		return Vector3.ZERO
-	var prefix := "p%d_" % player_id
-	var input := Input.get_vector(prefix + "left", prefix + "right", prefix + "up", prefix + "down")
+	var stick := input.get_vector("left", "right", "up", "down")
 	var yaw: float = camera_rig.yaw if camera_rig else 0.0
-	return Basis(Vector3.UP, yaw) * Vector3(input.x, 0.0, input.y)
+	return Basis(Vector3.UP, yaw) * Vector3(stick.x, 0.0, stick.y)
 
 
 func _play_ride_animation() -> void:

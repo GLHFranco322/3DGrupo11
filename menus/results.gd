@@ -76,7 +76,8 @@ func _show_level_result() -> void:
 		points_label.text = "%d puntos cada uno" % winners[0].score
 	else:
 		var winner: Dictionary = winners[0]
-		title_label.text = "¡El Jugador %d ganó el nivel!" % winner.id
+		var winner_name := GameSettings.get_player_name(winner.id, true)
+		title_label.text = "¡%s ganó el nivel!" % (winner_name.left(1).to_upper() + winner_name.substr(1))
 		title_label.modulate = winner.color
 		points_label.text = "%d puntos" % winner.score
 	_show_models(winners)
@@ -86,7 +87,7 @@ func _show_champion() -> void:
 	var champions := MatchResult.get_champions()
 	var champion_wins: int = MatchResult.wins.get(champions[0].id, 0) if not champions.is_empty() else 0
 	if champions.size() == 1:
-		title_label.text = "¡Campeón: Jugador %d!" % champions[0].id
+		title_label.text = "¡Campeón: %s!" % GameSettings.get_player_name(champions[0].id)
 		title_label.modulate = champions[0].color
 		points_label.text = "Ganó %d %s" % [champion_wins, "nivel" if champion_wins == 1 else "niveles"]
 	else:
@@ -107,7 +108,7 @@ func _standings_text() -> String:
 	var parts: PackedStringArray = []
 	for id in [1, 2]:
 		var count: int = MatchResult.wins.get(id, 0)
-		parts.append("Jugador %d: %d %s" % [id, count, "victoria" if count == 1 else "victorias"])
+		parts.append("%s: %d %s" % [GameSettings.get_player_name(id), count, "victoria" if count == 1 else "victorias"])
 	return "Torneo  ·  " + "   ·   ".join(parts)
 
 

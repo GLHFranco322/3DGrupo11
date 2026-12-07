@@ -115,7 +115,7 @@ func get_camera(id: int) -> Camera3D:
 
 func setup(players: Array) -> void:
 	for p in players:
-		_titles[p.player_id].text = "JUGADOR %d" % p.player_id
+		_titles[p.player_id].text = GameSettings.get_player_name(p.player_id).to_upper()
 		_titles[p.player_id].modulate = p.color
 		set_score(p)
 		set_buttons(p.player_id, 0)

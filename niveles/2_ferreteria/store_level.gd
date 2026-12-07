@@ -88,6 +88,12 @@ func _ready() -> void:
 
 	for p in _players():
 		p.deliver_requested.connect(_on_deliver_requested)
+		# Modo un jugador: la computadora maneja a este jugador
+		var cpu := StoreCpu.new()
+		cpu.player = p
+		cpu.maze = maze
+		cpu.board = board
+		CpuBrain.start(cpu, self, p)
 	Metrics.start_match("Nivel 2 - Laberinto")
 	# Que las columnas salgan en este orden aunque alguien no use nada
 	for p in _players():
@@ -220,7 +226,7 @@ func _on_deliver_requested(player: StorePlayer) -> void:
 	Audio.play_sfx(Audio.score_ping)
 	hud.mark_delivered(player, item.data)
 	if player.remaining.is_empty():
-		_finish("¡Jugador %d completó su lista!" % player.player_id, player)
+		_finish("¡%s completó su lista!" % GameSettings.get_player_name(player.player_id), player)
 
 
 func _get_hint(player: StorePlayer) -> String:

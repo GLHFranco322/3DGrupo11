@@ -94,6 +94,9 @@ func start_match(sheet: String) -> void:
 	_info.clear()
 	_players = {1: {}, 2: {}}
 	_running_timers.clear()
+	# Modo un jugador: que se sepa que el Jugador 2 era la computadora
+	if GameSettings.vs_cpu:
+		_info["rival"] = "CPU " + GameSettings.get_cpu_difficulty().display_name
 
 
 func is_active() -> bool:

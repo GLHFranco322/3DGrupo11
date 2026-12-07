@@ -75,6 +75,12 @@ func _ready() -> void:
 		for key in METRIC_TIMERS:
 			Metrics.set_value(r.player_id, key, 0.0)
 	spawner.spawn_initial_items()
+	# Modo un jugador: la computadora maneja a uno de los corredores
+	for r in _racers():
+		var cpu := RaceCpu.new()
+		cpu.racer = r
+		cpu.track = track
+		CpuBrain.start(cpu, self, r)
 	time_left = match_duration
 	hud.setup(_racers(), track)
 	hud.set_time(time_left)
@@ -134,11 +140,11 @@ func _process(delta: float) -> void:
 
 	for r in _racers():
 		if r.progress >= get_race_distance() and r.state != Racer.Mode.SINKING:
-			_finish(r, "¡Jugador %d ganó la carrera!" % r.player_id)
+			_finish(r, "¡%s ganó la carrera!" % GameSettings.get_player_name(r.player_id))
 			return
 	if time_left <= 0.0:
 		var leader := _get_leader()
-		_finish(leader, "¡Tiempo! Gana el Jugador %d" % leader.player_id, true)
+		_finish(leader, "¡Tiempo! Gana " + GameSettings.get_player_name(leader.player_id, true), true)
 
 
 # Metros recorridos en total: se sigue el punto del recorrido más cercano a la

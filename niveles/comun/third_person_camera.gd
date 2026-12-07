@@ -93,8 +93,14 @@ func _uses_mouse() -> bool:
 func _process(delta: float) -> void:
 	if target == null:
 		return
-	var prefix := "p%d_" % target.player_id
-	var look := Input.get_vector(prefix + "aim_left", prefix + "aim_right", prefix + "aim_up", prefix + "aim_down")
+	# Palanca derecha de quien maneja al jugador (mando o computadora)
+	var source := target.get("input") as PlayerInput
+	var look := Vector2.ZERO
+	if source:
+		look = source.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
+	else:
+		var prefix := "p%d_" % target.player_id
+		look = Input.get_vector(prefix + "aim_left", prefix + "aim_right", prefix + "aim_up", prefix + "aim_down")
 	if _uses_mouse():
 		# El mouse se suma al analógico (convertido a "velocidad de palanca")
 		look += Controls.take_mouse_motion() * mouse_sensitivity / maxf(turn_speed * delta, 0.0001)

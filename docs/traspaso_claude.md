@@ -47,6 +47,41 @@ los 10. Ese sistema de partidas **todavía no está hecho**.
   nivel 4 y también aparece dentro del laberinto. La idea es ir agregando más
   lugares.
 
+## Modo un jugador (contra la CPU)
+
+En el menú principal, **"Un jugador"** pide la dificultad (Fácil, Normal o
+Difícil) y arranca el mismo torneo, pero el **Jugador 2 lo maneja la
+computadora** ("CPU" en carteles, HUD y resultados). En la selección de
+personaje la CPU ya está lista con un personaje al azar, y en los tutoriales su
+casilla se marca sola. En "Elegir nivel (dev)" hay un interruptor "Contra la
+CPU" para probar un nivel suelto. Las métricas anotan `rival = CPU <dificultad>`.
+
+Cómo está armado (en 3 capas):
+
+1. **Entrada** (`sistema/player_input.gd`): los jugadores ya no leen `Input`
+   directo. Cada uno tiene un `input` (`PlayerInput.attach(self, player_id)` en
+   su `_ready`) y lee la palanca con `input.get_vector(...)`, los botones
+   mantenidos con `input.is_pressed(...)` y los toques con la señal
+   `input.pressed(action)`. Las acciones van sin el `p1_`/`p2_`.
+   - `HumanInput`: el mando o el teclado de siempre.
+   - `CpuInput`: un "mando de mentira" que mueve la CPU.
+   - En el online se va a sumar uno que traiga lo que apretó el otro por la red.
+2. **Cerebro** (`niveles/comun/cpu/cpu_brain.gd`, `CpuBrain`): uno por nivel
+   (`patio_cpu.gd`, `store_cpu.gd`, `race_cpu.gd`, `puzzle_cpu.gd`,
+   `nail_cpu.gd`). Mira el nivel, decide y aprieta botones de su `CpuInput`,
+   igual que una persona. El nivel lo crea con `CpuBrain.start(...)` (si el
+   jugador es humano no hace nada). Para caminar (patio y ferretería) arma al
+   empezar una malla de navegación con las colisiones (`bake_navigation`) y
+   sigue el camino con `walk_to` / `steer`.
+3. **Dificultad** (`niveles/comun/cpu/facil.tres`, `normal.tres`,
+   `dificil.tres`, recurso `CpuDifficulty`): tiempo de reacción, precisión,
+   probabilidad de equivocarse, velocidad y agresividad. Se ajustan en el
+   inspector sin tocar código.
+
+**Nivel nuevo con CPU:** en el jugador, `input = PlayerInput.attach(self,
+player_id)` y leer todo por `input`. Después escribir un `CpuBrain` para el
+nivel y crearlo desde el nivel con `CpuBrain.start(cerebro, self, jugador)`.
+
 ## Carpetas
 
 Ver `README.md`. En resumen: `sistema/` (autoloads), `menus/`, `personajes/`,
@@ -94,6 +129,12 @@ de modelos quedaron en `assets/` sin tocar.
 - **Caras en el mismo plano:** dos caras superpuestas en el mismo plano
   parpadean (z-fighting). Las piezas de las góndolas están armadas para que
   ninguna coincida; al tocar `_add_wall` hay que cuidarlo.
+- **Entrada de los jugadores:** nunca leer `Input` con `"p%d_..."` dentro de
+  un jugador: usar su `input` (ver "Modo un jugador"). Si no, la CPU (y más
+  adelante el online) no lo puede manejar.
+- **Malla de navegación de la CPU:** tarda unos cuadros en estar lista
+  después de armarla (el mapa se sincroniza aparte). Mientras tanto
+  `find_path` devuelve vacío y la CPU camina derecho.
 - **Temporizadores y pausa:** `get_tree().create_timer(x)` sigue corriendo en
   pausa. Dentro de los niveles usar `create_timer(x, false)`. Solo el cartel
   final usa `true`, porque el nivel se pausa al terminar.

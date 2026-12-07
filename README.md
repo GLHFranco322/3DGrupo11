@@ -1,6 +1,6 @@
 # Se busca Gerente
 
-Juego de fiesta en Godot 4.6 para 2 jugadores con pantalla dividida.
+Juego de fiesta en Godot 4.6 para 2 jugadores con pantalla dividida (o 1 contra la CPU: "Un jugador" en el menú).
 
 ## Carpetas
 
@@ -8,12 +8,14 @@ Cada nivel tiene su carpeta con todo lo suyo junto: escenas (`.tscn`), scripts (
 
 ```
 sistema/          Autoloads: Audio, GameSettings, Controls, MatchResult, SceneLoader
+				  y la entrada de los jugadores (PlayerInput: mando o CPU)
 menus/            Menú principal, selección de personaje, resultados
 personajes/       Carlos y Triángulo (.tres), CharacterData, nombres de animaciones, script de importación
 				  (los modelos .glb van en assets/personajes/<personaje>/)
 lugares/          Habitaciones que aparecen en el laberinto (MazeRoom) y el taller del nivel 4
 niveles/
   comun/          Lo que usan varios niveles: cámara en tercera persona, ItemTimer, ModelUtils
+	cpu/          La computadora del modo un jugador: CpuBrain y las dificultades (.tres)
   1_patio/        El patio (patio.tscn)
 	cortadora/    La cortadora de pasto y sus partículas
 	items/        Piedra, pozo y bota

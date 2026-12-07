@@ -31,7 +31,7 @@ func setup(player1: StorePlayer, player2: StorePlayer) -> void:
 	message_label.visible = false
 	for player in [player1, player2]:
 		var id: int = player.player_id
-		titles[id].text = "JUGADOR %d" % id
+		titles[id].text = GameSettings.get_player_name(id).to_upper()
 		titles[id].modulate = player.color
 		for item in player.remaining:
 			var row := Label.new()

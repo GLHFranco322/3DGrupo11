@@ -110,6 +110,33 @@ func cut_area(world_position: Vector3, radius: float) -> int:
 	return newly_cut
 
 
+## Cuántas celdas con pasto crecido (sin cortar) hay a "radius" de
+## "world_position". La usa la computadora para elegir por dónde cortar.
+func count_grown(world_position: Vector3, radius: float) -> int:
+	var count := 0
+	var local_position := to_local(world_position)
+	var center := _world_to_cell(local_position)
+	var cell_radius := int(ceil(radius / cell_size))
+	for oy in range(-cell_radius, cell_radius + 1):
+		for ox in range(-cell_radius, cell_radius + 1):
+			var x := center.x + ox
+			var y := center.y + oy
+			if x < 0 or x >= columns or y < 0 or y >= rows:
+				continue
+			var cell_pos := _cell_to_world(x, y)
+			if Vector2(cell_pos.x, cell_pos.z).distance_to(Vector2(local_position.x, local_position.z)) > radius:
+				continue
+			if not _cut_timers.has(_index(x, y)):
+				count += 1
+	return count
+
+
+## Rectángulo (X, Z, en el mundo) que ocupa el pasto.
+func get_field_rect() -> Rect2:
+	var center := global_position
+	return Rect2(center.x - field_size.x * 0.5, center.z - field_size.y * 0.5, field_size.x, field_size.y)
+
+
 func _set_cell_state(index: int, grown: bool) -> void:
 	var x := index % columns
 	@warning_ignore("integer_division")

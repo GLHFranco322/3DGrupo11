@@ -62,6 +62,8 @@ var completed: int = 0
 var board: PuzzleBoard
 ## La pieza que lleva, o null.
 var held: PuzzlePiece
+## Lo que aprieta (el mando o la computadora). Se crea en _ready.
+var input: PlayerInput
 
 var _character: CharacterData
 var _anim: AnimationPlayer
@@ -71,6 +73,11 @@ var _idle_time: float = 0.0
 var _hint: Node3D
 var _hint_piece: PuzzlePiece
 var _hint_time: float = 0.0
+
+
+func _ready() -> void:
+	input = PlayerInput.attach(self, player_id)
+	input.pressed.connect(_on_input_pressed)
 
 
 ## Capa visual de su personaje: la cámara propia no la dibuja.
@@ -115,10 +122,9 @@ func _process(delta: float) -> void:
 	if not controls_enabled:
 		return
 
-	var prefix := "p%d_" % player_id
-	var input := Input.get_vector(prefix + "left", prefix + "right", prefix + "up", prefix + "down")
-	if input.length() > 0.1:
-		_cursor.position = board.clamp_to_area(_cursor.position + Vector3(input.x, 0.0, input.y) * cursor_speed * delta)
+	var stick := input.get_vector("left", "right", "up", "down")
+	if stick.length() > 0.1:
+		_cursor.position = board.clamp_to_area(_cursor.position + Vector3(stick.x, 0.0, stick.y) * cursor_speed * delta)
 		if cursor_resets_hint:
 			_on_action()
 
@@ -139,10 +145,15 @@ func _process(delta: float) -> void:
 		_show_hint()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Dónde está el cursor (espacio del tablero).
+func get_cursor_position() -> Vector3:
+	return _cursor.position if _cursor else Vector3.ZERO
+
+
+func _on_input_pressed(action: String) -> void:
 	if not controls_enabled or board == null or board.is_done():
 		return
-	if not event.is_action_pressed("p%d_grab" % player_id):
+	if action != "grab":
 		return
 	if held:
 		var piece := held
@@ -159,7 +170,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		piece.set_highlight(true)
 		Audio.play_sfx(Audio.piece_grab, 0.0, -4.0)
 	_on_action()
-	get_viewport().set_input_as_handled()
 
 
 # Agarró o soltó una pieza: la pista se va y el reloj vuelve a cero

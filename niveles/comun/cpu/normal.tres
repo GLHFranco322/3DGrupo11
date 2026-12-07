@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CpuDifficulty" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://niveles/comun/cpu/cpu_difficulty.gd" id="1_cpu"]
+
+[resource]
+script = ExtResource("1_cpu")
+display_name = "Normal"
+reaction_time = 0.3
+precision = 0.75
+mistake_chance = 0.06
+speed = 0.85
+aggression = 0.6

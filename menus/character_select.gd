@@ -4,11 +4,14 @@ extends Node3D
 # quiera usar (el primero es el Jugador 1, el segundo el Jugador 2; los demás
 # mandos no juegan). Después palanca izquierda/derecha cambia, ✕ confirma,
 # ○ cancela o deja el lugar (si no hay nadie, vuelve al menú). Cuando los dos
-# confirman, arranca la partida.
+# confirman, arranca la partida. En el modo un jugador el Jugador 2 es la CPU:
+# ya está lista, con un personaje al azar distinto al del Jugador 1.
 
 const PLAYERS := [1, 2]
 # Valor de "_devices" para el que se unió con teclado
 const KEYBOARD := -2
+# Valor de "_devices" para el que maneja la computadora (modo un jugador)
+const CPU_DEVICE := -3
 
 ## Escena que se abre cuando los dos están listos.
 @export_file("*.tscn") var game_scene: String = "res://niveles/1_patio/patio.tscn"
@@ -62,8 +65,10 @@ func _ready() -> void:
 		var previous := GameSettings.get_character(p)
 		var found := roster.find(previous)
 		_index[p] = found if found >= 0 else (p - 1) % roster.size()
-		name_labels[p].text = "JUGADOR %d" % p
+		name_labels[p].text = GameSettings.get_player_name(p).to_upper()
 		name_labels[p].modulate = player_colors[p - 1]
+		if GameSettings.is_cpu(p):
+			_join_cpu(p)
 		_refresh(p)
 
 
@@ -74,9 +79,17 @@ func _process(delta: float) -> void:
 		_update_stick(p)
 
 
+# Modo un jugador: la computadora ya está lista, con un personaje al azar
+func _join_cpu(p: int) -> void:
+	_joined[p] = true
+	_devices[p] = CPU_DEVICE
+	_ready_players[p] = true
+	_index[p] = randi() % GameSettings.characters.size()
+
+
 # Palanca: un cambio por empujón (a fondo), y hay que soltarla para el siguiente
 func _update_stick(p: int) -> void:
-	if not _joined[p]:
+	if not _joined[p] or GameSettings.is_cpu(p):
 		return
 	var x := Input.get_joy_axis(Controls.get_player_device(p), JOY_AXIS_LEFT_X)
 	if _stick_held[p]:
@@ -96,7 +109,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	for p in PLAYERS:
-		if not _joined[p]:
+		if not _joined[p] or GameSettings.is_cpu(p):
 			continue
 		if _is_cancel(event, p):
 			if _ready_players[p]:
@@ -150,11 +163,20 @@ func _confirm(p: int) -> void:
 	_confirm_count += 1
 	_confirm_order[p] = _confirm_count
 	Audio.play_sfx(Audio.ui_click)
+	_avoid_cpu_repeat(p)
 	# Los dos: si repiten personaje, el otro también cambia su vista previa
 	for player in PLAYERS:
 		_refresh(player)
 	if _ready_players[1] and _ready_players[2]:
 		_start_game()
+
+
+# Modo un jugador: si la CPU tenía el mismo personaje que eligió "p", cambia a otro
+func _avoid_cpu_repeat(p: int) -> void:
+	var count := GameSettings.characters.size()
+	for other in PLAYERS:
+		if other != p and GameSettings.is_cpu(other) and _index[other] == _index[p] and count > 1:
+			_index[other] = (_index[p] + 1 + randi() % (count - 1)) % count
 
 
 func _refresh(p: int) -> void:
@@ -167,7 +189,12 @@ func _refresh(p: int) -> void:
 	status_labels[p].text = ""
 	status_labels[p].modulate = Color.WHITE
 	var list: Array = []
-	if not _joined[p]:
+	if GameSettings.is_cpu(p):
+		# La computadora no elige: está lista (con su dificultad)
+		status_labels[p].text = "Dificultad: " + GameSettings.get_cpu_difficulty().display_name
+		status_labels[p].modulate = Color(0.5, 1.0, 0.5)
+		character_labels[p].text = character.display_name
+	elif not _joined[p]:
 		if keyboard:
 			status_labels[p].text = "Apretá E (teclado) para unirte"
 		else:
@@ -225,8 +252,8 @@ func _start_game() -> void:
 
 
 # ✕ de un mando que todavía no juega: ocupa el primer lugar libre (salvo el del
-# jugador de teclado, si está activado en Opciones). En teclado, la tecla de
-# agarrar (E) une al Jugador 1.
+# jugador de teclado, si está activado en Opciones, menos contra la CPU). En
+# teclado, la tecla de agarrar (E) une al Jugador 1.
 func _try_join(event: InputEvent) -> bool:
 	var device := -1
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A:
@@ -244,17 +271,25 @@ func _try_join(event: InputEvent) -> bool:
 		return false
 
 	for p in PLAYERS:
-		if not _joined[p] and p != Controls.keyboard_player:
-			Controls.assign_device(p, device)
-			_join(p, device)
-			return true
+		if _joined[p]:
+			continue
+		if p == Controls.keyboard_player:
+			# Contra la CPU el mando no hace falta para nadie más: aunque en
+			# Opciones esté "Jugador 1 con teclado y mouse", se une con el mando
+			if not GameSettings.vs_cpu:
+				continue
+			Controls.set_keyboard_player(0)
+		Controls.assign_device(p, device)
+		_join(p, device)
+		return true
 	return false
 
 
 # ○ de un mando que no juega, o Esc, cuando todavía no se unió nadie
 func _try_back_to_menu(event: InputEvent) -> bool:
-	if _joined[1] or _joined[2]:
-		return false
+	for p in PLAYERS:
+		if _joined[p] and not GameSettings.is_cpu(p):
+			return false
 	var back: bool = (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B) \
 			or (event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE)
 	if back:

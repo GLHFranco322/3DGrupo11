@@ -5,7 +5,7 @@ extends Node3D
 # columna: caen clavos con un botón encima y hay que apretar ese botón justo
 # cuando el clavo llega a la mesa (cuando se cierra su aro).
 #
-# La partida es una sola tirada (3 minutos) dividida en dificultades (ver
+# La partida es una sola tirada (2 minutos) dividida en dificultades (ver
 # "Rounds") que se suceden sin pausa: cada una puede sumar botones, y la
 # velocidad sube de a poco todo el tiempo. Gana el que hizo más puntos.
 #
@@ -94,6 +94,10 @@ func _place_players() -> void:
 		board.global_transform = Transform3D(anchor.global_basis, anchor.to_global(Vector3(side * board_offset, 0.0, 0.0)))
 		p.setup(board, hud.get_camera(p.player_id), room.main_table_size.y, room.main_table_height)
 		board.judged.connect(_on_judged.bind(p))
+		# Modo un jugador: la computadora maneja a este jugador
+		var cpu := NailCpu.new()
+		cpu.player = p
+		CpuBrain.start(cpu, self, p)
 
 
 func _start_countdown() -> void:
@@ -239,7 +243,7 @@ func _finish() -> void:
 	var message := "¡Empate!"
 	if player1.score != player2.score:
 		var winner := player1 if player1.score > player2.score else player2
-		message = "¡Terminó! Gana el Jugador %d" % winner.player_id
+		message = "¡Terminó! Gana " + GameSettings.get_player_name(winner.player_id, true)
 		winner.play_animation(Player.ANIM_EMOTE)
 	MatchResult.save_from(_players())
 	MatchResult.last_level_scene = scene_file_path

@@ -1,8 +1,10 @@
 extends Control
 
-# Menú principal: Jugar, Opciones (volumen) y Salir. "Jugar" arranca un torneo
-# con niveles al azar (ver GameSettings.new_tournament); los siguientes se
-# juegan desde la pantalla de resultados. Abajo, las indicaciones de los botones.
+# Menú principal: Jugar, Un jugador, Opciones (volumen) y Salir. "Jugar" arranca
+# un torneo para dos con niveles al azar (ver GameSettings.new_tournament); los
+# siguientes se juegan desde la pantalla de resultados. "Un jugador" pide la
+# dificultad y arranca el mismo torneo contra la computadora (el Jugador 2).
+# Abajo, las indicaciones de los botones.
 # Se maneja con mouse o con cualquier mando (palanca / D-pad para moverse,
 # ✕ / A acepta, ○ / B vuelve).
 ## Truco para destapar "Elegir nivel (dev)" en el juego exportado:
@@ -48,6 +50,10 @@ var _cheat_last_msec := 0
 # Selector de niveles para desarrollo (se arma por código con GameSettings.level_names)
 var level_panel: VBoxContainer
 var level_button: Button
+# Modo un jugador: el botón del menú y el panel para elegir la dificultad de
+# la CPU (se arman por código con GameSettings.CPU_DIFFICULTIES)
+var cpu_panel: VBoxContainer
+var single_button: Button
 
 
 func _ready() -> void:
@@ -59,6 +65,7 @@ func _ready() -> void:
 	back_button.pressed.connect(_show_panel.bind(main_panel))
 
 	var buttons: Array[BaseButton] = [play_button, options_button, quit_button, keyboard_check, back_button]
+	buttons.append_array(_build_single_player())
 	if show_dev_level_select and OS.has_feature("editor"):
 		buttons.append_array(_build_level_select())
 
@@ -77,13 +84,8 @@ func _ready() -> void:
 
 	# Sonidos después del foco inicial, para que no suenen al entrar
 	for button in buttons:
-		button.focus_entered.connect(Audio.play_sfx.bind(Audio.ui_hover))
-		button.mouse_entered.connect(Audio.play_sfx.bind(Audio.ui_hover))
-		button.pressed.connect(Audio.play_sfx.bind(Audio.ui_click))
-	
-		# Sonidos después del foco inicial, para que no suenen al entrar
-	for button in buttons:
 		_connect_button_sounds(button)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not main_panel.visible and event.is_action_pressed("ui_cancel"):
@@ -93,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _show_panel(panel: Control) -> void:
 	var previous: Control = null
-	for p in [main_panel, options_panel, level_panel]:
+	for p in [main_panel, options_panel, level_panel, cpu_panel]:
 		if p == null:
 			continue
 		if p.visible:
@@ -112,8 +114,13 @@ func _show_panel(panel: Control) -> void:
 		master_slider.grab_focus()
 	elif panel == level_panel:
 		level_panel.get_child(1).grab_focus()
+	elif panel == cpu_panel:
+		# Arranca sobre la última dificultad que se eligió
+		cpu_panel.get_child(1 + GameSettings.cpu_difficulty).grab_focus()
 	elif previous == options_panel:
 		options_button.grab_focus()
+	elif previous == cpu_panel and previous != null:
+		single_button.grab_focus()
 	elif previous == level_panel and previous != null:
 		level_button.grab_focus()
 	else:
@@ -121,12 +128,59 @@ func _show_panel(panel: Control) -> void:
 
 
 func _on_play_pressed() -> void:
+	GameSettings.vs_cpu = false
+	# Por si en un jugador se usó el mando en vez del teclado (ver la selección de personaje)
+	GameSettings.apply_controls()
+	_start_tournament()
+
+
+# Un jugador: el Jugador 2 lo maneja la computadora con la dificultad elegida
+func _on_single_player(difficulty: int) -> void:
+	GameSettings.vs_cpu = true
+	GameSettings.cpu_difficulty = difficulty
+	GameSettings.save_settings()
+	GameSettings.apply_controls()
+	_start_tournament()
+
+
+func _start_tournament() -> void:
 	MatchResult.reset_tournament()
 	GameSettings.new_tournament()
 	if cinematic_scene != "":
 		SceneLoader.change_scene(cinematic_scene)
 	else:
 		SceneLoader.change_scene(character_select_scene)
+
+
+# Agrega el botón "Un jugador" (debajo de "Jugar") y el panel para elegir la
+# dificultad de la computadora. Devuelve los botones nuevos (para los sonidos).
+func _build_single_player() -> Array[BaseButton]:
+	var created: Array[BaseButton] = []
+	single_button = _make_menu_button("Un jugador")
+	main_panel.add_child(single_button)
+	main_panel.move_child(single_button, play_button.get_index() + 1)
+	single_button.pressed.connect(func() -> void: _show_panel(cpu_panel))
+	created.append(single_button)
+
+	cpu_panel = VBoxContainer.new()
+	cpu_panel.visible = false
+	cpu_panel.add_theme_constant_override("separation", 12)
+	options_panel.get_parent().add_child(cpu_panel)
+	var title := Label.new()
+	title.text = "Contra la CPU"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.theme_type_variation = &"Titulo"
+	cpu_panel.add_child(title)
+	for i in GameSettings.CPU_DIFFICULTIES.size():
+		var button := _make_menu_button(GameSettings.CPU_DIFFICULTIES[i].display_name)
+		button.pressed.connect(_on_single_player.bind(i))
+		cpu_panel.add_child(button)
+		created.append(button)
+	var back := _make_menu_button("Volver")
+	back.pressed.connect(_show_panel.bind(main_panel))
+	cpu_panel.add_child(back)
+	created.append(back)
+	return created
 
 
 func _on_volume_changed(_value: float) -> void:
@@ -165,6 +219,14 @@ func _build_level_select() -> Array[BaseButton]:
 		button.pressed.connect(_on_level_chosen.bind(GameSettings.level_scenes[i]))
 		level_panel.add_child(button)
 		created.append(button)
+	# Para probar la CPU en un nivel (con la dificultad elegida la última vez)
+	var cpu_check := CheckButton.new()
+	cpu_check.text = "Contra la CPU (%s)" % GameSettings.get_cpu_difficulty().display_name
+	cpu_check.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cpu_check.button_pressed = GameSettings.vs_cpu
+	cpu_check.toggled.connect(func(on: bool) -> void: GameSettings.vs_cpu = on)
+	level_panel.add_child(cpu_check)
+	created.append(cpu_check)
 	var back := _make_menu_button("Volver")
 	back.pressed.connect(_show_panel.bind(main_panel))
 	level_panel.add_child(back)

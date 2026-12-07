@@ -176,6 +176,15 @@ func pending_count() -> int:
 	return count
 
 
+## Los clavos que todavía no se martillaron ni se doblaron (los mira la CPU).
+func get_pending_nails() -> Array[Nail]:
+	var result: Array[Nail] = []
+	for nail in _nails:
+		if is_instance_valid(nail) and nail.is_pending():
+			result.append(nail)
+	return result
+
+
 ## Saca todos los clavos que quedan (al cortar la partida).
 func clear_all() -> void:
 	for nail in _nails:

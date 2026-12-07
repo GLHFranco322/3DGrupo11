@@ -98,6 +98,8 @@ var held_pit: Pit = null
 var held_boot: Boot = null
 ## false = no responde a los controles (ej: durante la cuenta regresiva).
 var controls_enabled: bool = true
+## Lo que aprieta (el mando o la computadora). Se crea en _ready.
+var input: PlayerInput
 var is_aiming: bool = false
 var spawn_position: Vector3
 # Pozo en el que está cayendo (lo usa el estado Falling)
@@ -122,6 +124,10 @@ var _step_timer: float = 0.0
 
 func _ready() -> void:
 	spawn_position = global_position
+	input = PlayerInput.attach(self, player_id)
+	input.pressed.connect(_on_input_pressed)
+	if input.is_cpu():
+		mouse_aim = false
 	_apply_chosen_character()
 	if model_scene:
 		_swap_model()
@@ -248,23 +254,12 @@ func _is_my_joypad_event(event: InputEvent) -> bool:
 #   palanca derecha  apuntar (flecha de la piedra, marca del pozo)
 # Con la bota se corre el doble de rápido; la patada sale con R2 o □ si el rival está cerca.
 # Lo mismo explica el tutorial (niveles/1_patio/tutorial/).
-func _unhandled_input(event: InputEvent) -> void:
+func _on_input_pressed(action: String) -> void:
 	if is_disabled() or not controls_enabled:
 		return
-	if event.is_action_pressed("p%d_grab" % player_id):
+	if action == "grab":
 		grab_or_drop()
-
-
-func _physics_process(delta: float) -> void:
-	_update_invincibility(delta)
-	_update_aiming(delta)
-	_update_rock_aim()
-	_update_footsteps(delta)
-
-	if is_disabled() or not controls_enabled:
-		return
-	var prefix := "p%d_" % player_id
-	if Input.is_action_just_pressed(prefix + "throw"):
+	elif action == "throw":
 		# R2 o □ usa lo que se tenga en la mano: tira la piedra, coloca el pozo o patea
 		if held_rock:
 			throw_rock()
@@ -272,6 +267,13 @@ func _physics_process(delta: float) -> void:
 			kick()
 		elif held_pit:
 			confirm_aim()
+
+
+func _physics_process(delta: float) -> void:
+	_update_invincibility(delta)
+	_update_aiming(delta)
+	_update_rock_aim()
+	_update_footsteps(delta)
 
 
 ## Queda invencible (titilando) "seconds" segundos: no le pegan piedras, no
@@ -541,8 +543,7 @@ func _update_aiming(delta: float) -> void:
 				reticle_height,
 				clampf(start.z, map_min.y, map_max.y))
 
-	var prefix := "p%d_" % player_id
-	var aim_input := Input.get_vector(prefix + "aim_left", prefix + "aim_right", prefix + "aim_up", prefix + "aim_down")
+	var aim_input := input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	var pos := reticle.global_position
 	pos.x = clampf(pos.x + aim_input.x * reticle_speed * delta, map_min.x, map_max.x)
 	pos.z = clampf(pos.z + aim_input.y * reticle_speed * delta, map_min.y, map_max.y)
@@ -560,8 +561,7 @@ func _update_rock_aim() -> void:
 		_aim_from_stick = false
 		return
 
-	var prefix := "p%d_" % player_id
-	var stick := Input.get_vector(prefix + "aim_left", prefix + "aim_right", prefix + "aim_up", prefix + "aim_down")
+	var stick := input.get_vector("aim_left", "aim_right", "aim_up", "aim_down")
 	var mouse_direction := _get_mouse_aim_direction() if mouse_aim and _using_mouse else Vector3.ZERO
 	if stick.length() > aim_deadzone:
 		_aim_direction = Vector3(stick.x, 0.0, stick.y).normalized()

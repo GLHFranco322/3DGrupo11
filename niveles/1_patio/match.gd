@@ -36,8 +36,22 @@ func _ready() -> void:
 			Metrics.set_value(p.player_id, key, 0)
 		Metrics.set_value(p.player_id, "seg_con_maquina", 0.0)
 	hud.set_time(time_left)
+	_start_cpu()
 	Audio.play_level_music(Audio.music_patio)
 	_start_countdown()
+
+
+# Modo un jugador: la computadora maneja a uno de los jugadores
+func _start_cpu() -> void:
+	var spawner := find_children("*", "Node3D", false).filter(func(n: Node) -> bool: return n is ItemSpawner)
+	for p in [player1, player2]:
+		if p.mower == null or spawner.is_empty():
+			continue
+		var cpu := PatioCpu.new()
+		cpu.player = p
+		cpu.grass = p.mower.grass_grid
+		cpu.spawner = spawner[0]
+		CpuBrain.start(cpu, self, p)
 
 
 # 3, 2, 1, ¡YA! con la cámara acercándose; recién ahí se pueden mover

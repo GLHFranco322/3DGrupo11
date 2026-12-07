@@ -101,6 +101,10 @@ func _place_players() -> void:
 		p.setup(board, hud.get_camera(p.player_id), half_depth - offset, room.main_table_height)
 		board.piece_snapped.connect(func(_piece: PuzzlePiece) -> void: _update_counts(p))
 		board.completed.connect(_on_completed.bind(p))
+		# Modo un jugador: la computadora maneja a este jugador
+		var cpu := PuzzleCpu.new()
+		cpu.player = p
+		CpuBrain.start(cpu, self, p)
 
 
 func _start_countdown() -> void:
@@ -173,7 +177,7 @@ func _finish() -> void:
 	var message := "¡Empate!"
 	if player1.score != player2.score:
 		var winner := player1 if player1.score > player2.score else player2
-		message = "¡Tiempo! Gana el Jugador %d" % winner.player_id
+		message = "¡Tiempo! Gana " + GameSettings.get_player_name(winner.player_id, true)
 		winner.play_animation(Player.ANIM_EMOTE)
 	MatchResult.save_from(_players())
 	MatchResult.last_level_scene = scene_file_path

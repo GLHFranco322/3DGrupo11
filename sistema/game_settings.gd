@@ -28,6 +28,19 @@ var sfx_volume: float = 1.0
 ## Si el Jugador 1 usa teclado y mouse (y los mandos quedan para el Jugador 2).
 var keyboard_mouse_p1: bool = false
 
+## Jugador que maneja la computadora en el modo un jugador.
+const CPU_PLAYER := 2
+## Dificultades de la computadora, de la más fácil a la más difícil.
+const CPU_DIFFICULTIES: Array[CpuDifficulty] = [
+	preload("res://niveles/comun/cpu/facil.tres"),
+	preload("res://niveles/comun/cpu/normal.tres"),
+	preload("res://niveles/comun/cpu/dificil.tres"),
+]
+## Modo un jugador: el Jugador 2 lo maneja la computadora (lo elige el menú).
+var vs_cpu: bool = false
+## Dificultad de la computadora (índice en CPU_DIFFICULTIES). Se guarda en disco.
+var cpu_difficulty: int = 1
+
 # player_id -> CharacterData elegido. Vacío = cada nivel usa su personaje por defecto.
 var _player_characters: Dictionary = {}
 # Jugador que eligió personaje último (para teñirlo si repiten personaje)
@@ -71,6 +84,23 @@ func get_next_level(scene_path: String) -> String:
 func get_level_name(scene_path: String) -> String:
 	var index := level_scenes.find(scene_path)
 	return level_names[index] if index >= 0 and index < level_names.size() else scene_path.get_file().get_basename()
+
+
+## Si al jugador "player_id" lo maneja la computadora.
+func is_cpu(player_id: int) -> bool:
+	return vs_cpu and player_id == CPU_PLAYER
+
+
+func get_cpu_difficulty() -> CpuDifficulty:
+	return CPU_DIFFICULTIES[clampi(cpu_difficulty, 0, CPU_DIFFICULTIES.size() - 1)]
+
+
+## Nombre para mostrar: "Jugador 1", o "CPU" si lo maneja la computadora. Con
+## "article": "el Jugador 1" / "la CPU" (para "Gana el Jugador 1").
+func get_player_name(player_id: int, article: bool = false) -> String:
+	if is_cpu(player_id):
+		return "la CPU" if article else "CPU"
+	return ("el Jugador %d" if article else "Jugador %d") % player_id
 
 
 func set_character(player_id: int, character: CharacterData) -> void:
@@ -124,6 +154,7 @@ func save_settings() -> void:
 	config.set_value("audio", "music", music_volume)
 	config.set_value("audio", "sfx", sfx_volume)
 	config.set_value("controls", "keyboard_mouse_p1", keyboard_mouse_p1)
+	config.set_value("cpu", "difficulty", cpu_difficulty)
 	config.save(SETTINGS_PATH)
 
 
@@ -135,6 +166,7 @@ func load_settings() -> void:
 	music_volume = config.get_value("audio", "music", music_volume)
 	sfx_volume = config.get_value("audio", "sfx", sfx_volume)
 	keyboard_mouse_p1 = config.get_value("controls", "keyboard_mouse_p1", keyboard_mouse_p1)
+	cpu_difficulty = config.get_value("cpu", "difficulty", cpu_difficulty)
 
 
 func _to_db(level: float) -> float:
