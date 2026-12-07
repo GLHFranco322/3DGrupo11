@@ -22,6 +22,7 @@ los 10. Ese sistema de partidas **todavía no está hecho**.
 | 2 | La ferretería (laberinto aleatorio) | `niveles/2_ferreteria/store_level.tscn` | Jugable |
 | 3 | Carrera de carretillas (circuito, 3 vueltas) | `niveles/3_carrera/race_level.tscn` | Jugable |
 | 4 | Los rompecabezas (1 minuto) | `niveles/4_rompecabezas/puzzle_level.tscn` | Jugable, faltan imágenes y sonidos |
+| 5 | Los clavos (2 minutos, 4 dificultades, columnas tipo Guitar Hero) | `niveles/5_clavos/nail_level.tscn` | Jugable, faltan sonidos y tutorial |
 
 ### Nivel 4: rompecabezas
 - Primera persona, los dos jugadores frente a frente en la mesa principal del

@@ -38,6 +38,8 @@ var sfx_level: float = 1.0:
 @export var music_race: AudioStream
 ## Música del nivel 4 (los rompecabezas). Vacío = usa "Music Game".
 @export var music_puzzle: AudioStream
+## Música del nivel 5 (los clavos). Vacío = usa "Music Game".
+@export var music_nails: AudioStream
 ## Música de los últimos segundos. Vacío = sigue la música normal.
 @export var music_hurry: AudioStream
 ## Segundos restantes en los que empieza "Music Hurry".
@@ -164,6 +166,18 @@ var sfx_level: float = 1.0:
 @export var puzzle_complete: AudioStream
 ## Cuando aparece la pista (la lucecita).
 @export var puzzle_hint: AudioStream
+
+@export_group("Clavos")
+## Cuando un clavo cae y se clava de punta en la mesa.
+@export var nail_land: AudioStream
+## Martillazo que hunde el clavo.
+@export var nail_hit: AudioStream
+## Encima del martillazo, cuando fue "¡Perfecto!".
+@export var nail_perfect: AudioStream
+## Cuando un clavo se dobla (no lo martillaron a tiempo).
+@export var nail_bend: AudioStream
+## Botón equivocado: el martillo se traba.
+@export var hammer_jam: AudioStream
 
 @export_group("Partida")
 ## Suena una vez por segundo cuando el tiempo se pone rojo.

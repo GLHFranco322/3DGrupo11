@@ -3,7 +3,7 @@ class_name TextoConBotones
 extends RichTextLabel
 
 # Texto con los botones del mando dibujados en línea. En "texto" se escriben
-# las marcas {X}, {O}, {CUADRADO}, {TRIANGULO}, {R1}, {R2}, {OPTIONS},
+# las marcas {X}, {O}, {CUADRADO}, {TRIANGULO}, {R1}, {L1}, {R2}, {OPTIONS},
 # {PALANCA_IZQ} o {PALANCA_DER} donde va cada botón (ver Botones.ICONOS); el
 # resto acepta BBCode ([b], [color], etc.). Se usa en los tutoriales y en las
 # ayudas de los niveles (ej: "{X} Subite a la carretilla").

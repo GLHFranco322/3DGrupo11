@@ -29,6 +29,7 @@ niveles/
 	shaders/
 	materiales/
   4_rompecabezas/ Los rompecabezas (puzzle_level.tscn)
+  5_clavos/       Los clavos (nail_level.tscn): martillar con el botón justo
 mesh_libraries/   MeshLibrary y las escenas con las que se arma
 assets/           Modelos, texturas y packs de terceros (compartidos entre niveles)
   personajes/     Un .glb por personaje y los de animaciones extra (Versiones viejas = sin usar)
