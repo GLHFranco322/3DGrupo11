@@ -73,10 +73,12 @@ func is_waiting(delta: float) -> bool:
 ## debajo de "root" (paredes, muebles, cercas), para saber por dónde se puede
 ## caminar. "skip" = cuerpos fijos que no cuentan porque se mueven (ej: las
 ## cortadoras). "ground" = piso plano a la altura 0 (X, Z), para los niveles
-## donde se camina sin piso con colisión (el patio). Tarda unos cuadros en
-## estar lista: hasta entonces find_path devuelve un camino vacío.
+## donde se camina sin piso con colisión (el patio). "bounds" = solo esa
+## zona (para mapas grandes: no se arma malla donde no se puede llegar).
+## Tarda unos cuadros en estar lista: hasta entonces find_path devuelve un
+## camino vacío.
 static func bake_navigation(root: Node3D, agent_radius: float = 0.5, skip: Array[CollisionObject3D] = [],
-		ground: Rect2 = Rect2()) -> void:
+		ground: Rect2 = Rect2(), bounds: AABB = AABB()) -> void:
 	if root.has_node("CpuNavigation"):
 		return
 	var navmesh := NavigationMesh.new()
@@ -87,6 +89,8 @@ static func bake_navigation(root: Node3D, agent_radius: float = 0.5, skip: Array
 	navmesh.agent_radius = agent_radius
 	navmesh.agent_height = 1.75
 	navmesh.agent_max_climb = 0.25
+	if bounds.has_volume():
+		navmesh.filter_baking_aabb = bounds
 	# Lo que se mueve no se cuenta: se lo saca de la capa un momento
 	var layers: Array[int] = []
 	for body in skip:

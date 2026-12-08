@@ -32,6 +32,9 @@ niveles/
 	materiales/
   4_rompecabezas/ Los rompecabezas (puzzle_level.tscn)
   5_clavos/       Los clavos (nail_level.tscn): martillar con el botón justo
+  6_patos/        Los patos (hunt_level.tscn): shooter en un bosque
+	armas/        Pistola, metralleta, sniper y palo (.tres de WeaponData)
+	patos/        El pato en 2D (pato.svg: hoja de 4 cuadros), su escena y el spawner
 mesh_libraries/   MeshLibrary y las escenas con las que se arma
 assets/           Modelos, texturas y packs de terceros (compartidos entre niveles)
   personajes/     Un .glb por personaje y los de animaciones extra (Versiones viejas = sin usar)

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://niveles/6_patos/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Pistola"
+kind = 1
+placeholder_shape = 1
+placeholder_color = Color(0.22, 0.22, 0.25, 1)
+slot = 1
+cooldown = 0.35
+spread = 2.5
+aim_spread = 0.8
+weapon_range = 70.0
+ammo_per_pickup = 12
+max_ammo = 24
+aim_fov = 55.0
+aim_turn_factor = 0.6
+stun_time = 1.2

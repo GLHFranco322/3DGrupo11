@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://niveles/6_patos/hunt_player.gd" id="1_player"]
+[ext_resource type="Resource" path="res://niveles/6_patos/armas/palo.tres" id="2_palo"]
+[ext_resource type="Script" path="res://niveles/6_patos/weapon_data.gd" id="3_data"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.4
+height = 1.8
+
+[node name="HuntPlayer" type="CharacterBody3D"]
+script = ExtResource("1_player")
+starting_weapons = Array[ExtResource("3_data")]([ExtResource("2_palo")])
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="ModelRoot" type="Node3D" parent="."]

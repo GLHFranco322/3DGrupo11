@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://niveles/6_patos/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Sniper"
+kind = 1
+placeholder_shape = 3
+placeholder_color = Color(0.3, 0.24, 0.16, 1)
+slot = 3
+cooldown = 1.3
+spread = 6.0
+aim_spread = 0.0
+weapon_range = 200.0
+pierce = 3
+ammo_per_pickup = 5
+max_ammo = 10
+aim_fov = 18.0
+first_person_aim = true
+aim_turn_factor = 0.25
+stun_time = 3.0

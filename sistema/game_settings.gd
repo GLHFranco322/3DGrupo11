@@ -9,9 +9,9 @@ const SETTINGS_PATH := "user://settings.cfg"
 ## Personajes que se pueden elegir, en el orden en que aparecen.
 @export var characters: Array[CharacterData] = []
 ## Nombres de los niveles (mismo orden que "Level Scenes").
-@export var level_names: PackedStringArray = ["Nivel 1: El patio", "Nivel 2: La ferretería", "Nivel 3: La carrera de carretillas", "Nivel 4: Los rompecabezas", "Nivel 5: Los clavos"]
+@export var level_names: PackedStringArray = ["Nivel 1: El patio", "Nivel 2: La ferretería", "Nivel 3: La carrera de carretillas", "Nivel 4: Los rompecabezas", "Nivel 5: Los clavos", "Nivel 6: Los patos"]
 ## Escenas de todos los niveles. Cada torneo sortea entre estos.
-@export_file("*.tscn") var level_scenes: PackedStringArray = ["res://niveles/1_patio/patio.tscn", "res://niveles/2_ferreteria/store_level.tscn", "res://niveles/3_carrera/race_level.tscn", "res://niveles/4_rompecabezas/puzzle_level.tscn", "res://niveles/5_clavos/nail_level.tscn"]
+@export_file("*.tscn") var level_scenes: PackedStringArray = ["res://niveles/1_patio/patio.tscn", "res://niveles/2_ferreteria/store_level.tscn", "res://niveles/3_carrera/race_level.tscn", "res://niveles/4_rompecabezas/puzzle_level.tscn", "res://niveles/5_clavos/nail_level.tscn", "res://niveles/6_patos/hunt_level.tscn"]
 ## Cuántos niveles se juegan en un torneo: se eligen al azar, sin repetir,
 ## entre los de "Level Scenes".
 @export_range(1, 20) var levels_per_tournament: int = 3

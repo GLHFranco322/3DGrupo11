@@ -23,6 +23,39 @@ los 10. Ese sistema de partidas **todavía no está hecho**.
 | 3 | Carrera de carretillas (circuito, 3 vueltas) | `niveles/3_carrera/race_level.tscn` | Jugable |
 | 4 | Los rompecabezas (1 minuto) | `niveles/4_rompecabezas/puzzle_level.tscn` | Jugable, faltan imágenes y sonidos |
 | 5 | Los clavos (2 minutos, 4 dificultades, columnas tipo Guitar Hero) | `niveles/5_clavos/nail_level.tscn` | Jugable, faltan sonidos y tutorial |
+| 6 | Los patos (shooter en un bosque, 4 minutos) | `niveles/6_patos/hunt_level.tscn` | Jugable, faltan sonidos, dibujo final del pato y tutorial; CPU sin calibrar |
+
+### Nivel 6: los patos
+- Tercera persona por encima del hombro, pantalla dividida. Gana el que caza
+  más patos en 4 minutos (el pato dorado, más rápido, vale 3).
+- Los jugadores salen en rincones opuestos del bosque, solo con el palo. Las
+  otras armas aparecen en el bosque (aros amarillos) y se agarran con ✕; al
+  quedarse sin balas el arma se pierde.
+- Controles: R2 (o □) dispara / pega, L2 apunta (zoom; con el sniper,
+  primera persona con mira), △ cambia de arma, R1 corre.
+- Bala o palazo al rival: queda aturdido unos segundos (después tiene un rato
+  en el que no lo pueden volver a aturdir).
+- Arranca de día y va anocheciendo (`day_night_cycle.gd`: colores de día,
+  atardecer y noche en el inspector).
+- El bosque está guardado en la escena y se edita a mano en el editor
+  (nodo `Forest`): cada árbol, roca y arbusto es un `HuntProp` (mover,
+  rotar, escalar, duplicar, borrar o cambiarle el modelo); `Salida1` y
+  `Salida2` son las salidas; `LugaresDeArmas` tiene un marcador por lugar
+  donde aparecen armas. En el inspector de `Forest`, grupo "Generar", el
+  botón **Generar bosque nuevo** arma otro al azar (reemplaza el actual).
+  Al jugar se agregan el piso, las paredes del borde y el pasto, y los
+  modelos se juntan en MultiMesh. Las copas de los árboles frenan las balas
+  pero no a los jugadores.
+- Regla del proyecto: todo lo ajustable va al inspector (`@export` o `.tres`),
+  y los mapas quedan como nodos editables en la escena.
+- Armas: un `.tres` por arma en `armas/` (cadencia, ráfaga, desvío, alcance,
+  balas, zoom, aturdimiento). El modelo es una figura simple hasta que haya
+  uno (`model_scene`).
+- Pato: `patos/pato.svg`, hoja de 4 cuadros de 256x256 con el pato mirando a
+  la derecha (alas arriba, al medio, abajo, y "le dieron"). El shader lo da
+  vuelta solo según para dónde vuela visto desde cada cámara.
+- Sonidos: grupo "Patos" de `sistema/audio.tscn` (todos vacíos por ahora) y
+  `music_ducks`.
 
 ### Nivel 4: rompecabezas
 - Primera persona, los dos jugadores frente a frente en la mesa principal del

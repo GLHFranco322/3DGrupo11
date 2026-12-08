@@ -7,6 +7,8 @@ extends PlayerInput
 
 # Acciones de este jugador (con el prefijo) y su nombre sin prefijo
 var _actions: Dictionary = {}
+# Acciones de ejes (gatillos R2/L2, palancas) que están apretadas ahora
+var _axis_down: Dictionary = {}
 
 
 func _ready() -> void:
@@ -17,6 +19,17 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Un eje manda muchos eventos mientras se aprieta: cuenta como un solo
+	# toque hasta que se suelta (si no, R2 disparaba varias veces de un apretón)
+	if event is InputEventJoypadMotion:
+		for action in _actions:
+			if not event.is_action(action):
+				continue
+			var down := event.is_action_pressed(action)
+			if down and not _axis_down.get(action, false):
+				pressed.emit(_actions[action])
+			_axis_down[action] = down
+		return
 	if not event.is_pressed() or event.is_echo():
 		return
 	for action in _actions:

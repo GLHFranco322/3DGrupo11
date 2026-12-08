@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://niveles/6_patos/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Metralleta"
+kind = 1
+placeholder_shape = 2
+placeholder_color = Color(0.15, 0.2, 0.15, 1)
+slot = 2
+cooldown = 0.5
+burst_count = 3
+burst_interval = 0.08
+spread = 4.0
+aim_spread = 1.8
+weapon_range = 55.0
+ammo_per_pickup = 30
+max_ammo = 60
+aim_fov = 55.0
+aim_turn_factor = 0.6
+stun_time = 0.6

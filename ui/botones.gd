@@ -12,6 +12,7 @@ const ICONOS := {
 	"R1": preload("res://ui/botones/boton_r1.svg"),
 	"R2": preload("res://ui/botones/boton_r2.svg"),
 	"L1": preload("res://ui/botones/boton_l1.svg"),
+	"L2": preload("res://ui/botones/boton_l2.svg"),
 	"OPTIONS": preload("res://ui/botones/boton_options.svg"),
 	"PALANCA_IZQ": preload("res://ui/botones/palanca_izq.svg"),
 	"PALANCA_DER": preload("res://ui/botones/palanca_der.svg"),

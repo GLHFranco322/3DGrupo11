@@ -40,6 +40,8 @@ var sfx_level: float = 1.0:
 @export var music_puzzle: AudioStream
 ## Música del nivel 5 (los clavos). Vacío = usa "Music Game".
 @export var music_nails: AudioStream
+## Música del nivel 6 (los patos). Vacío = usa "Music Game".
+@export var music_ducks: AudioStream
 ## Música de los últimos segundos. Vacío = sigue la música normal.
 @export var music_hurry: AudioStream
 ## Segundos restantes en los que empieza "Music Hurry".
@@ -178,6 +180,30 @@ var sfx_level: float = 1.0:
 @export var nail_bend: AudioStream
 ## Botón equivocado: el martillo se traba.
 @export var hammer_jam: AudioStream
+
+@export_group("Patos")
+## Disparo de pistola.
+@export var gun_pistol: AudioStream
+## Cada bala de la metralleta (suena 3 veces por ráfaga).
+@export var gun_smg: AudioStream
+## Disparo del sniper.
+@export var gun_sniper: AudioStream
+## Gatillo sin balas.
+@export var gun_empty: AudioStream
+## Palazo al aire.
+@export var stick_swing: AudioStream
+## Palazo que le da al rival.
+@export var stick_hit: AudioStream
+## Una bala le da al rival.
+@export var bullet_hit_player: AudioStream
+## Le dieron a un pato.
+@export var duck_hit: AudioStream
+## Graznido de un pato que pasa (de vez en cuando).
+@export var duck_quack: AudioStream
+## Agarrar un arma del piso.
+@export var weapon_pickup: AudioStream
+## Cambiar de arma.
+@export var weapon_switch: AudioStream
 
 @export_group("Partida")
 ## Suena una vez por segundo cuando el tiempo se pone rojo.

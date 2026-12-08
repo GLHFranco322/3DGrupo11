@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="256" viewBox="0 0 1024 256">
+  <!-- Pato de prueba (reemplazar por el dibujo del artista). Hoja de 4 cuadros
+       de 256x256, el pato mirando a la DERECHA:
+       1) alas arriba  2) alas al medio  3) alas abajo  4) le dieron (cae) -->
+  <defs>
+    <g id="cola">
+      <path d="M62 132 L22 112 L28 136 L18 158 L64 150 Z" fill="#5e4430" stroke="#22160d" stroke-width="6" stroke-linejoin="round"/>
+    </g>
+    <g id="cuerpo">
+      <ellipse cx="118" cy="140" rx="70" ry="40" fill="#8f6c49" stroke="#22160d" stroke-width="6"/>
+      <path d="M150 112 Q190 118 196 150 Q170 178 140 176 Q170 150 150 112 Z" fill="#c9b08a"/>
+      <path d="M164 128 Q176 108 180 96" fill="none" stroke="#22160d" stroke-width="30" stroke-linecap="round"/>
+      <path d="M164 128 Q176 108 180 96" fill="none" stroke="#2f8f5b" stroke-width="20" stroke-linecap="round"/>
+      <ellipse cx="170" cy="120" rx="13" ry="6" fill="#fbf8ef" transform="rotate(-50 170 120)"/>
+      <circle cx="190" cy="88" r="30" fill="#2f8f5b" stroke="#22160d" stroke-width="6"/>
+      <path d="M212 86 Q246 86 250 98 Q236 110 210 104 Z" fill="#f2b21b" stroke="#22160d" stroke-width="5" stroke-linejoin="round"/>
+    </g>
+    <g id="ojo">
+      <circle cx="197" cy="80" r="8" fill="#fbf8ef"/>
+      <circle cx="200" cy="80" r="4" fill="#111"/>
+    </g>
+    <g id="ojo_x" stroke="#111" stroke-width="4" stroke-linecap="round">
+      <path d="M191 74 L203 86 M203 74 L191 86"/>
+    </g>
+    <g id="ala_arriba">
+      <path d="M96 128 Q92 50 140 14 Q162 60 146 126 Z" fill="#a8835b" stroke="#22160d" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M112 110 Q112 70 134 40" fill="none" stroke="#6e5137" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="ala_medio">
+      <path d="M88 132 Q120 92 182 96 Q170 130 142 138 Z" fill="#a8835b" stroke="#22160d" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M104 126 Q132 108 164 106" fill="none" stroke="#6e5137" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="ala_abajo">
+      <path d="M96 132 Q100 200 140 236 Q160 196 146 136 Z" fill="#a8835b" stroke="#22160d" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M114 148 Q118 188 136 212" fill="none" stroke="#6e5137" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="pluma">
+      <path d="M0 0 Q10 -14 22 -4 Q12 8 0 0 Z" fill="#fbf8ef" stroke="#22160d" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <g transform="translate(0 0)">
+    <use xlink:href="#cola"/><use xlink:href="#cuerpo"/><use xlink:href="#ojo"/><use xlink:href="#ala_arriba"/>
+  </g>
+  <g transform="translate(256 0)">
+    <use xlink:href="#cola"/><use xlink:href="#cuerpo"/><use xlink:href="#ojo"/><use xlink:href="#ala_medio"/>
+  </g>
+  <g transform="translate(512 0)">
+    <use xlink:href="#cola"/><use xlink:href="#cuerpo"/><use xlink:href="#ojo"/><use xlink:href="#ala_abajo"/>
+  </g>
+  <g transform="translate(768 0)">
+    <use xlink:href="#cola"/><use xlink:href="#ala_abajo"/><use xlink:href="#cuerpo"/><use xlink:href="#ojo_x"/><use xlink:href="#ala_arriba"/>
+    <use xlink:href="#pluma" transform="translate(40 60) rotate(-30)"/>
+    <use xlink:href="#pluma" transform="translate(200 190) rotate(40)"/>
+    <use xlink:href="#pluma" transform="translate(60 200) rotate(160)"/>
+    <use xlink:href="#pluma" transform="translate(220 30) rotate(10)"/>
+  </g>
+</svg>

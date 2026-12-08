@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://niveles/6_patos/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+display_name = "Palo"
+kind = 0
+placeholder_shape = 0
+placeholder_color = Color(0.45, 0.3, 0.16, 1)
+slot = 0
+cooldown = 0.6
+spread = 0.0
+aim_spread = 0.0
+weapon_range = 2.2
+ammo_per_pickup = 0
+max_ammo = 0
+aim_fov = 70.0
+aim_turn_factor = 1.0
+stun_time = 2.0
+push = 7.0
+melee_angle = 110.0
